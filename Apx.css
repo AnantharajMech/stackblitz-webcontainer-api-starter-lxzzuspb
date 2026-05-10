@@ -1,0 +1,49 @@
+import React, { useState, useEffect } from 'react';
+import './index.css'; 
+import { db } from './firebase';
+import { collection, getDocs } from 'firebase/firestore';
+
+export default function App() {
+  const [foods, setFoods] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+      useEffect(() => {
+          const fetchFoods = async () => {
+                try {
+                        const querySnapshot = await getDocs(collection(db, "foods"));
+                                const foodList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                                        setFoods(foodList);
+                                                setLoading(false);
+                                                      } catch (error) {
+                                                              console.error("Error:", error);
+                                                                      setLoading(false);
+                                                                            }
+                                                                                };
+                                                                                    fetchFoods();
+                                                                                      }, []);
+
+                                                                                        return (
+                                                                                            <div className="app-container">
+                                                                                                  <header className="header">
+                                                                                                          <h1>Cosfit Menu</h1>
+                                                                                                                  <p className="status-tag">Live Database Active</p>
+                                                                                                                        </header>
+                                                                                                                              
+                                                                                                                                    <div className="food-list">
+                                                                                                                                            {loading ? (
+                                                                                                                                                      <p className="loading-text">Loading...</p>
+                                                                                                                                                              ) : foods.map(food => (
+                                                                                                                                                                        <div key={food.id} className="food-card">
+                                                                                                                                                                                    <h3>{food.name}</h3>
+                                                                                                                                                                                                <p className="price">₹{food.price}</p>
+                                                                                                                                                                                                            <div className="tags">
+                                                                                                                                                                                                                          <span className="tag">{food.category}</span>
+                                                                                                                                                                                                                                        <span className="tag">{food.meal}</span>
+                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                              </div>
+                                                                                                                                                                                                                                                                      ))}
+                                                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                                                </div>
+                                                                                                                                                                                                                                                                                  );
+                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                  
